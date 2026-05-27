@@ -1,0 +1,298 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,system-ui)}
+.qz{padding:.5rem 0 2rem}
+.qz-header{margin-bottom:1.5rem}
+.qz-header h2{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.qz-header p{font-size:13px;color:var(--color-text-secondary)}
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem}
+.prog-bar{flex:1;height:5px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:#04A696;border-radius:3px;transition:width .35s}
+.prog-lbl{font-size:13px;color:var(--color-text-secondary);white-space:nowrap}
+.q-card{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.q-meta{display:flex;align-items:center;gap:8px;margin-bottom:.75rem}
+.q-num{font-size:11px;font-weight:500;color:var(--color-text-secondary)}
+.q-tag{font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px}
+.tag-case{background:#E1F5EE;color:#085041}
+.tag-theory{background:#EEEDFE;color:#3C3489}
+.tag-lang{background:#FBEAF0;color:#72243E}
+.tag-mindset{background:#FAEEDA;color:#633806}
+.q-text{font-size:15px;color:var(--color-text-primary);line-height:1.6;margin-bottom:1rem;font-weight:500}
+.q-sub{font-size:13px;color:var(--color-text-secondary);line-height:1.55;margin-bottom:1rem;font-style:italic;background:var(--color-background-secondary);padding:.6rem .9rem;border-radius:var(--border-radius-md);border-left:3px solid var(--color-border-secondary)}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:.7rem .9rem;border-radius:var(--border-radius-md);border:.5px solid var(--color-border-secondary);cursor:pointer;transition:background .12s,border-color .12s;background:var(--color-background-primary)}
+.opt:hover{background:var(--color-background-secondary)}
+.opt.selected{border-color:#04A696;background:#E1F5EE}
+.opt.correct{border-color:#3B6D11;background:#EAF3DE}
+.opt.wrong{border-color:#A32D2D;background:#FCEBEB}
+.opt.neutral{opacity:.6}
+.opt-letter{min-width:22px;height:22px;border-radius:50%;border:.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0;margin-top:1px;background:var(--color-background-secondary)}
+.opt.correct .opt-letter{background:#3B6D11;color:#fff;border-color:#3B6D11}
+.opt.wrong .opt-letter{background:#A32D2D;color:#fff;border-color:#A32D2D}
+.opt.selected:not(.correct):not(.wrong) .opt-letter{background:#04A696;color:#fff;border-color:#04A696}
+.opt-text{font-size:13.5px;color:var(--color-text-primary);line-height:1.55}
+.feedback{margin-top:.9rem;padding:.7rem .9rem;border-radius:var(--border-radius-md);font-size:13px;line-height:1.6;display:none}
+.feedback.show{display:block}
+.fb-ok{background:#EAF3DE;border-left:3px solid #3B6D11;color:#27500A}
+.fb-err{background:#FCEBEB;border-left:3px solid #A32D2D;color:#791F1F}
+.q-actions{margin-top:.9rem;display:flex;gap:8px;display:none}
+.q-actions.show{display:flex}
+.results{display:none;padding:1.5rem;background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg)}
+.results.show{display:block}
+.res-score{font-size:40px;font-weight:500;color:#04A696;text-align:center;margin-bottom:.25rem}
+.res-sub{font-size:14px;color:var(--color-text-secondary);text-align:center;margin-bottom:1.5rem}
+.res-bands{display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem}
+.res-band{padding:.7rem 1rem;border-radius:var(--border-radius-md);font-size:13px;line-height:1.55}
+.band-great{background:#EAF3DE;color:#27500A}
+.band-ok{background:#FAEEDA;color:#633806}
+.band-low{background:#FCEBEB;color:#791F1F}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem}
+</style>
+
+<div class="qz">
+<h2 class="sr-only">Квиз — домашнее задание по теме 03: Доверие после провала</h2>
+
+<div class="qz-header">
+  <h2>Тема 03 — Доверие после провала</h2>
+  <p>12 вопросов · выберите один ответ · объяснение после каждого</p>
+</div>
+
+<div class="prog-row">
+  <div class="prog-bar"><div class="prog-fill" id="pbar" style="width:0%"></div></div>
+  <div class="prog-lbl" id="plbl">0 / 12</div>
+</div>
+
+<div id="quiz-body"></div>
+<div class="results" id="results">
+  <div class="res-score" id="res-score"></div>
+  <div class="res-sub" id="res-sub"></div>
+  <div class="res-bands" id="res-bands"></div>
+  <button onclick="restart()" style="width:100%;padding:10px">Пройти заново</button>
+</div>
+</div>
+
+<script>
+const Q = [
+  {
+    tag:"theory", tagLabel:"Теория",
+    q:"Заказчик говорит: «Вы нас подвели! Это уже третий раз!» Как классифицировать эту претензию?",
+    opts:["Операционная — он требует конкретных действий","Эмоциональная — он выражает боль и разочарование","Смешанная — нужно сразу давать факты и признавать эмоцию","Неопределённая — нужно уточнить, что именно он имеет в виду"],
+    correct:1,
+    fb_ok:"Верно. «Вы нас подвели» — это выражение боли, не конкретный запрос. Сначала нужно назвать эмоцию, и только потом переходить к фактам.",
+    fb_err:"Не совсем. Когда заказчик говорит «вы нас подвели» — в этом нет конкретного операционного вопроса. Это эмоция. Первый ответ — признать её, а не объяснять факты."
+  },
+  {
+    tag:"case", tagLabel:"Кейс",
+    q:"Заказчик молчал две недели и вдруг написал длинное письмо с перечислением всех накопившихся претензий за квартал. Что это?",
+    opts:["Операционная претензия — нужно ответить по каждому пункту","Признак того, что доверие уже потеряно","Эмоциональная претензия — нужно сначала дать выговориться","Нормальная рабочая ситуация — просто подготовить отчёт"],
+    correct:1,
+    fb_ok:"Верно. Молчание, потом длинный список — классический признак того, что доверие потеряно. Заказчик перестал говорить в моменте и начал копить. Здесь нужен протокол восстановления, а не просто ответ на письмо.",
+    fb_err:"Нет. Молчание на протяжении двух недель, а потом список всего накопленного — это сигнал, что заказчик перестал верить в то, что разговор что-то изменит. Это один из признаков потери доверия."
+  },
+  {
+    tag:"lang", tagLabel:"Язык",
+    q:"АМ говорит заказчику: «Техническая команда задерживает — это не от меня зависит». Что здесь не так?",
+    opts:["Ничего — это честная позиция, АМ не виноват","АМ снимает с себя ответственность и создаёт ощущение двух лагерей","Нужно было сказать конкретную дату вместо оправдания","Слишком жёсткая формулировка — нужно смягчить тон"],
+    correct:1,
+    fb_ok:"Точно. «Техническая команда» против «меня» — это два лагеря. Заказчик слышит: компания не контролирует свои процессы. Правильно: «Со стороны компании есть задержка — вот что мы делаем».",
+    fb_err:"Не совсем. Главная проблема не в жёсткости и не в отсутствии даты. Проблема в том, что «техническая команда» и «я» — это два разных лагеря. Для заказчика существует одна компания. АМ должен говорить от её лица."
+  },
+  {
+    tag:"theory", tagLabel:"Теория",
+    q:"Какой из пяти шагов восстановления доверия нельзя пропустить, даже если хочется сразу перейти к решению?",
+    opts:["Шаг 3 — объяснить, что произошло","Шаг 4 — предложить конкретный план","Шаг 2 — услышать эмоцию заказчика","Шаг 5 — дать заказчику контроль"],
+    correct:2,
+    fb_ok:"Верно. Пока заказчик не почувствовал, что его услышали — он не готов воспринимать ни объяснения, ни план. Шаг 2 нельзя пропускать, даже если кажется, что «надо быстрее переходить к делу».",
+    fb_err:"Не совсем. Шаги важны все, но логика такая: пока заказчик не почувствовал, что его услышали эмоционально — он не воспринимает ни факты, ни план. Шаг 2 (услышать эмоцию) — это пропуск, который дороже всего обходится."
+  },
+  {
+    tag:"case", tagLabel:"Кейс",
+    q:"Заказчик спрашивает: «Нам нужна компенсация за простой — как вы планируете это решать?» Это претензия какого типа?",
+    opts:["Эмоциональная — он злится и хочет выговориться","Операционная — есть конкретный запрос, нужны факты и цифры","Смешанная — сначала признать эмоцию, потом дать цифры","Манипулятивная — заказчик давит, не нужно соглашаться"],
+    correct:1,
+    fb_ok:"Верно. Конкретный вопрос о компенсации — это операционная претензия. Здесь нужны факты, цифры, конкретные предложения. Эмоциональный ответ заказчик воспримет как уход от ответственности.",
+    fb_err:"Нет. «Нам нужна компенсация» — это конкретный запрос. Эмоциональная претензия не содержит конкретного вопроса. Здесь нужны факты и конкретные шаги, а не отражение эмоции."
+  },
+  {
+    tag:"lang", tagLabel:"Язык",
+    q:"Заказчик потерял доверие. Что лучше сказать в начале разговора?",
+    opts:[
+      "«Обещаю, что теперь всё будет иначе — мы приняли меры»",
+      "«Я понимаю, что на данном этапе слова мало что значат. Поэтому хочу показать действиями»",
+      "«Хочу объяснить, что произошло, чтобы вы поняли нашу ситуацию»",
+      "«Давайте забудем о прошлом и начнём с чистого листа»"
+    ],
+    correct:1,
+    fb_ok:"Точно. Когда доверие потеряно — очередное обещание только усугубляет. Признание того, что слова сейчас не работают, и акцент на действия — это единственная честная позиция.",
+    fb_err:"Не совсем. Когда заказчик уже не верит — новые обещания звучат как продолжение паттерна. «Слова мало что значат — покажу действиями» — это единственная позиция, которая не вызывает скепсис."
+  },
+  {
+    tag:"mindset", tagLabel:"Мышление",
+    q:"АМ говорит коллеге: «Я понимаю заказчика — разработка реально тормозит, и мне самому обидно». Потом говорит заказчику: «Я вас понимаю — ситуация ненормальная». В чём риск?",
+    opts:[
+      "Никакого риска — АМ честен и с коллегой, и с заказчиком",
+      "Интонация «ненормальная» может звучать как осуждение своей команды",
+      "Нельзя соглашаться с заказчиком — это подрывает позицию компании",
+      "АМ слишком много говорит — нужно перейти к фактам"
+    ],
+    correct:1,
+    fb_ok:"Верно. «Ситуация ненормальная» само по себе нейтрально, но в контексте фрустрации АМ это легко считывается как «они там безобразие». Заказчик начинает думать: «Даже свой менеджер не верит в команду».",
+    fb_err:"Нет. Соглашаться с заказчиком можно и нужно — с его эмоцией. Риск в другом: когда АМ сам расстроен на команду, интонация «ситуация ненормальная» легко звучит как солидарность против своей компании. Это разрушает доверие."
+  },
+  {
+    tag:"case", tagLabel:"Кейс",
+    q:"АМ написал заказчику: «Разберёмся с этим вопросом». Через 3 дня заказчик пишет снова: «Ну как там?» Что произошло?",
+    opts:[
+      "Заказчик нетерпеливый — нужно объяснить, что 3 дня это нормально",
+      "АМ попал в ловушку «согласия без действия» — обещание без конкретного следующего шага",
+      "АМ не поставил напоминание — это организационная проблема",
+      "Нормальная ситуация — заказчик просто уточняет статус"
+    ],
+    correct:1,
+    fb_ok:"Точно. «Разберёмся» без даты и без конкретного следующего шага — это согласие без действия. Заказчик не знает, когда ждать ответа. Правильно: «Разберусь и напишу вам до пятницы 17:00».",
+    fb_err:"Не совсем. Проблема не в организации и не в нетерпении заказчика. «Разберёмся» — это обещание без даты, без владельца, без следующего шага. Заказчик не знал, когда ждать. Это ловушка согласия без действия."
+  },
+  {
+    tag:"theory", tagLabel:"Теория",
+    q:"Зачем нужен «явный горизонт восстановления» (шаг 6 в протоколе)?",
+    opts:[
+      "Чтобы заказчик видел дедлайн и не беспокоил раньше времени",
+      "Чтобы показать, что вы думаете долгосрочно, а не просто гасите пожар",
+      "Чтобы юридически зафиксировать обязательства сторон",
+      "Чтобы дать себе время исправить ситуацию без давления"
+    ],
+    correct:1,
+    fb_ok:"Верно. «Предлагаю 4 недели, каждую пятницу статус» — это сигнал: вы мыслите не в режиме антикризиса, а как партнёр, который видит будущее отношений. Это само по себе восстанавливает доверие.",
+    fb_err:"Не совсем. Горизонт нужен не для управления беспокойством и не для юридики. Он показывает заказчику, что вы думаете об отношениях долгосрочно — а не просто пытаетесь выйти из острой фазы. Это принципиально другая позиция."
+  },
+  {
+    tag:"lang", tagLabel:"Язык",
+    q:"Заказчик на review перечисляет пять проблем подряд. АМ начинает отвечать на каждую. Что происходит?",
+    opts:[
+      "АМ проявляет профессионализм — отвечает на все вопросы",
+      "АМ попадает в ловушку «утопания» — разговор становится бесконечным, никто не контролирует повестку",
+      "Заказчик доволен — он видит, что АМ вникает в детали",
+      "Нормальная рабочая встреча — review так и должны проходить"
+    ],
+    correct:1,
+    fb_ok:"Верно. Когда АМ отвечает на каждую новую претензию — он теряет позицию, разговор идёт в никуда. Правильный ход: «Давайте зафиксируем главное — что для вас сейчас приоритет номер один?»",
+    fb_err:"Нет. Отвечать на каждую претензию по очереди — это ловушка. Заказчик будет добавлять новые, разговор станет бесконечным. Нужно перехватить контроль: «Что для вас сейчас приоритет номер один?»"
+  },
+  {
+    tag:"mindset", tagLabel:"Мышление",
+    q:"Почему «маленькие победы вслух» важнее одного крупного результата в процессе восстановления доверия?",
+    opts:[
+      "Потому что крупный результат может не наступить, а маленькие — гарантированы",
+      "Потому что доверие восстанавливается серией выполненных обязательств, каждое из которых подтверждает: слова совпадают с делом",
+      "Потому что заказчику нужно регулярное внимание, а не результат",
+      "Потому что это снижает ожидания заказчика до реалистичного уровня"
+    ],
+    correct:1,
+    fb_ok:"Точно. Доверие — это паттерн, не событие. «Задача X закрыта сегодня в 14:00 — как и обещал во вторник» — каждая такая фраза добавляет кирпич в фундамент. Крупный результат один раз не заменяет этого.",
+    fb_err:"Не совсем. Суть не в гарантиях и не в ожиданиях. Доверие восстанавливается через серию подтверждённых совпадений между словом и делом. Каждое маленькое выполненное обязательство говорит: «Я тот, кто делает то, что говорит». Это невозможно заменить одним крупным событием."
+  },
+  {
+    tag:"case", tagLabel:"Кейс",
+    q:"АМ собирается позвонить заказчику с плохими новостями. Перед звонком он думает: «Главное — объяснить им, почему это произошло не по нашей вине». Что нужно сделать?",
+    opts:[
+      "Позвонить — объяснение причин поможет заказчику понять ситуацию",
+      "Остановиться. Эта установка ведёт в ловушку защиты — нужно переключиться на позицию представителя компании",
+      "Перенести звонок — подготовить больше аргументов",
+      "Сначала написать письмо, чтобы дать заказчику время успокоиться"
+    ],
+    correct:1,
+    fb_ok:"Именно. «Не по нашей вине» — это защитная установка. Она автоматически ведёт к формулировкам «техническая команда» и «не от меня зависит». Нужно задать себе вопрос: «Я иду как представитель компании — или как человек, который хочет объяснить, что виноваты не я?»",
+    fb_err:"Нет. Если АМ идёт на звонок с мыслью «объяснить, что это не наша вина» — он уже в ловушке защиты. Заказчик услышит не факты, а дистанцирование. Нужно остановиться, переключиться и идти как представитель компании."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = [];
+
+function render() {
+  const body = document.getElementById('quiz-body');
+  if (current >= Q.length) { showResults(); return; }
+  const q = Q[current];
+  const letters = ['А','Б','В','Г'];
+  const isAnswered = answered[current] !== undefined;
+  const sel = answered[current];
+
+  let optsHtml = q.opts.map((o, i) => {
+    let cls = 'opt';
+    if (isAnswered) {
+      if (i === q.correct) cls += ' correct';
+      else if (i === sel && i !== q.correct) cls += ' wrong';
+      else cls += ' neutral';
+    }
+    const click = isAnswered ? '' : `onclick="answer(${i})"`;
+    return `<div class="${cls}" ${click}>
+      <div class="opt-letter">${letters[i]}</div>
+      <div class="opt-text">${o}</div>
+    </div>`;
+  }).join('');
+
+  const fbClass = isAnswered ? (sel === q.correct ? 'fb-ok' : 'fb-err') : '';
+  const fbText = isAnswered ? (sel === q.correct ? q.fb_ok : q.fb_err) : '';
+  const fbShow = isAnswered ? 'show' : '';
+
+  const tagCls = {theory:'tag-theory',case:'tag-case',lang:'tag-lang',mindset:'tag-mindset'}[q.tag];
+
+  body.innerHTML = `<div class="q-card">
+    <div class="q-meta">
+      <span class="q-num">Вопрос ${current+1} из ${Q.length}</span>
+      <span class="q-tag ${tagCls}">${q.tagLabel}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts">${optsHtml}</div>
+    <div class="feedback ${fbClass} ${fbShow}">${fbText}</div>
+  </div>
+  <div class="nav-row" id="nav">
+    ${current > 0 && !isAnswered ? `<button onclick="prev()">← Назад</button>` : `<div></div>`}
+    ${isAnswered && current < Q.length-1 ? `<button onclick="next()">Следующий вопрос →</button>` : isAnswered && current === Q.length-1 ? `<button onclick="showResults()">Посмотреть результат →</button>` : ''}
+  </div>`;
+
+  updateProg();
+}
+
+function answer(i) {
+  answered[current] = i;
+  if (i === Q[current].correct) score++;
+  render();
+}
+
+function next() { current++; render(); }
+function prev() { if(current>0){current--;render();} }
+
+function updateProg() {
+  const done = answered.filter(a => a!==undefined).length;
+  document.getElementById('pbar').style.width = Math.round(done/Q.length*100)+'%';
+  document.getElementById('plbl').textContent = done + ' / ' + Q.length;
+}
+
+function showResults() {
+  document.getElementById('quiz-body').innerHTML = '';
+  document.getElementById('pbar').style.width = '100%';
+  document.getElementById('plbl').textContent = '12 / 12';
+  const r = document.getElementById('results');
+  r.classList.add('show');
+  document.getElementById('res-score').textContent = score + ' / ' + Q.length;
+  let band, cls;
+  if (score >= 10) { band = "Отлично. Вы чётко понимаете логику темы и умеете различать типы претензий, ловушки и правильные формулировки. Это хорошая база для реальных разговоров."; cls='band-great'; }
+  else if (score >= 7) { band = "Хороший результат. Основные концепции усвоены, но есть зоны, где интуиция ещё берёт верх над техникой. Пересмотрите вопросы, где ошиблись."; cls='band-ok'; }
+  else { band = "Стоит вернуться к материалам темы 03. Особенно — к разделам про типы претензий и ловушки CS. Квиз можно пройти повторно."; cls='band-low'; }
+
+  const pct = Math.round(score/Q.length*100);
+  document.getElementById('res-sub').textContent = pct + '% верных ответов';
+  document.getElementById('res-bands').innerHTML = `<div class="res-band ${cls}">${band}</div>`;
+}
+
+function restart() {
+  current = 0; score = 0; answered = [];
+  document.getElementById('results').classList.remove('show');
+  render();
+}
+
+render();
+</script>
