@@ -272,27 +272,6 @@ function updateProg() {
 }
 
 function showResults() {
-  const payload = {
-name: prompt(
-"Введите имя"
-),
-score: score,
-percent: pct,
-answers: answered
-};
-
-fetch(
-"https://script.google.com/macros/s/AKfycbxZlm3RhtnmLAZPp14nuyIlCAh_6TDw-KOrYyc7YuXnNzCi-kns5710ZETDPaH5SrmUKA/exec",
-{
-method:"POST",
-headers:{
-"Content-Type":
-"application/json"
-},
-body:JSON.stringify(
-payload
-)
-});
   document.getElementById('quiz-body').innerHTML = '';
   document.getElementById('pbar').style.width = '100%';
   document.getElementById('plbl').textContent = '12 / 12';
@@ -305,6 +284,25 @@ payload
   else { band = "Стоит вернуться к материалам темы 03. Особенно — к разделам про типы претензий и ловушки CS. Квиз можно пройти повторно."; cls='band-low'; }
 
   const pct = Math.round(score/Q.length*100);
+  const payload = {
+    name: prompt("Введите имя"),
+    score: score,
+    percent: pct,
+    answers: answered
+};
+
+fetch(
+"https://script.google.com/macros/s/AKfycbxZlm3RhtnmLAZPp14nuyIlCAh_6TDw-KOrYyc7YuXnNzCi-kns5710ZETDPaH5SrmUKA/exec",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify(payload)
+})
+.then(r=>r.json())
+.then(d=>console.log(d))
+.catch(e=>console.log(e));
   document.getElementById('res-sub').textContent = pct + '% верных ответов';
   document.getElementById('res-bands').innerHTML = `<div class="res-band ${cls}">${band}</div>`;
 }
