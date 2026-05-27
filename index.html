@@ -272,39 +272,94 @@ function updateProg() {
 }
 
 function showResults() {
+
   document.getElementById('quiz-body').innerHTML = '';
+
   document.getElementById('pbar').style.width = '100%';
-  document.getElementById('plbl').textContent = '12 / 12';
-  const r = document.getElementById('results');
+
+  document.getElementById('plbl').textContent =
+  '12 / 12';
+
+  const r =
+  document.getElementById(
+  'results'
+  );
+
   r.classList.add('show');
-  document.getElementById('res-score').textContent = score + ' / ' + Q.length;
+
+  document.getElementById(
+  'res-score'
+  ).textContent =
+  score + ' / ' + Q.length;
+
   let band, cls;
-  if (score >= 10) { band = "Отлично. Вы чётко понимаете логику темы и умеете различать типы претензий, ловушки и правильные формулировки. Это хорошая база для реальных разговоров."; cls='band-great'; }
-  else if (score >= 7) { band = "Хороший результат. Основные концепции усвоены, но есть зоны, где интуиция ещё берёт верх над техникой. Пересмотрите вопросы, где ошиблись."; cls='band-ok'; }
-  else { band = "Стоит вернуться к материалам темы 03. Особенно — к разделам про типы претензий и ловушки CS. Квиз можно пройти повторно."; cls='band-low'; }
 
-  const pct = Math.round(score/Q.length*100);
-  const payload = {
-    name: prompt("Введите имя"),
-    score: score,
-    percent: pct,
-    answers: answered
-};
+  if(score >= 10){
+    band =
+    "Отлично";
+    cls='band-great';
+  }
 
-fetch(
-"https://script.google.com/macros/s/AKfycbxZlm3RhtnmLAZPp14nuyIlCAh_6TDw-KOrYyc7YuXnNzCi-kns5710ZETDPaH5SrmUKA/exec",
-{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify(payload)
-})
-.then(r=>r.json())
-.then(d=>console.log(d))
-.catch(e=>console.log(e));
-  document.getElementById('res-sub').textContent = pct + '% верных ответов';
-  document.getElementById('res-bands').innerHTML = `<div class="res-band ${cls}">${band}</div>`;
+  else if(score >= 7){
+    band =
+    "Хороший результат";
+    cls='band-ok';
+  }
+
+  else{
+    band =
+    "Стоит повторить";
+    cls='band-low';
+  }
+
+  const pct =
+  Math.round(
+  score/Q.length*100
+  );
+
+  document.getElementById(
+  'res-sub'
+  ).textContent =
+  pct + '% верных ответов';
+
+  document.getElementById(
+  'res-bands'
+  ).innerHTML =
+  `<div class="res-band ${cls}">
+  ${band}
+  </div>`;
+
+  const username =
+  prompt(
+  "Введите имя"
+  );
+
+  if(username){
+
+    const payload = {
+      name: username,
+      score: score,
+      percent: pct,
+      answers: answered
+    };
+
+    fetch(
+    "https://script.google.com/macros/s/AKfycbxZlm3RhtnmLAZPp14nuyIlCAh_6TDw-KOrYyc7YuXnNzCi-kns5710ZETDPaH5SrmUKA/exec",
+    {
+      method:"POST",
+      mode:"no-cors",
+      headers:{
+        "Content-Type":
+        "application/json"
+      },
+      body:
+      JSON.stringify(
+      payload
+      )
+    });
+
+  }
+
 }
 
 function restart() {
