@@ -272,6 +272,27 @@ function updateProg() {
 }
 
 function showResults() {
+  const payload = {
+name: prompt(
+"Введите имя"
+),
+score: score,
+percent: pct,
+answers: answered
+};
+
+fetch(
+"https://script.google.com/macros/s/AKfycbxZlm3RhtnmLAZPp14nuyIlCAh_6TDw-KOrYyc7YuXnNzCi-kns5710ZETDPaH5SrmUKA/exec",
+{
+method:"POST",
+headers:{
+"Content-Type":
+"application/json"
+},
+body:JSON.stringify(
+payload
+)
+});
   document.getElementById('quiz-body').innerHTML = '';
   document.getElementById('pbar').style.width = '100%';
   document.getElementById('plbl').textContent = '12 / 12';
